@@ -1,5 +1,12 @@
 #!/bin/sh
 
+# Gradle 8.10.2 / AGP 8.8.1 need JDK 17 or 21. GitHub's ubuntu runners default
+# to a newer JDK, but still provide JDK 17 via JAVA_HOME_17_X64, so prefer it.
+if [ -n "$JAVA_HOME_17_X64" ] && [ -x "$JAVA_HOME_17_X64/bin/java" ]; then
+    JAVA_HOME="$JAVA_HOME_17_X64"
+    export JAVA_HOME
+fi
+
 #
 # Copyright © 2015-2021 the original authors.
 #
