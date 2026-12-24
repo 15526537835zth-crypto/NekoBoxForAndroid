@@ -135,6 +135,11 @@ fun Project.setupAppCommon() {
             if (key != null) {
                 getByName("release").signingConfig = key
                 getByName("debug").signingConfig = key
+            } else {
+                // No LOCAL_PROPERTIES/keystore secrets (e.g. on a fork): fall back to
+                // the debug keystore for release builds so CI artifacts are signed
+                // and can be installed directly.
+                getByName("release").signingConfig = signingConfigs.getByName("debug")
             }
         }
     }
