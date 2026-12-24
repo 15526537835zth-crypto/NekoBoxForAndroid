@@ -12,6 +12,9 @@ if [ ! -f "$GOPATH/bin/gomobile-matsuri" ]; then
     git clone https://github.com/MatsuriDayo/gomobile.git
     pushd gomobile
 	git checkout origin/master2
+    # Go 1.27+ removed the legacy gotypesalias=0 GODEBUG setting; drop the
+    # directive so gomobile still installs with the latest Go toolchain.
+    sed -i '/^godebug gotypesalias=0/d' go.mod
     pushd cmd
     pushd gomobile
     go install -v
