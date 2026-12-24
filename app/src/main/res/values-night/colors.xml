@@ -2,4 +2,36 @@
 <resources>
     <color name="fab_color_progress">@color/material_light_white</color>
     <color name="preference_simple_menu_background">#303030</color>
+
+    <!-- NekoBox Next: Material 3 / Material You palette (night) -->
+    <color name="md_accent">#2EC27E</color>
+    <color name="md_accent_primary">#0C7C47</color>
+    <color name="md_accent_primary_dark">#075C34</color>
+    <color name="md_accent_container">#173B2B</color>
+    <color name="md_on_accent_container">#8FE3BC</color>
+    <color name="md_background">#0B0E13</color>
+    <color name="md_surface">#141923</color>
+    <color name="md_on_surface">#F3F6FB</color>
+    <color name="md_on_surface_variant">#9AA6B8</color>
+    <color name="md_outline">#232B3A</color>
+    <color name="md_surface_variant">#1C2433</color>
+    <color name="md_badge_surface">#1E2736</color>
+
+    <color name="md_status_good">#34D399</color>
+    <color name="md_status_warn">#FBBF24</color>
+    <color name="md_status_bad">#F87171</color>
+
+    <!-- Protocol badge colors (night) -->
+    <color name="protocol_vless">#60A5FA</color>
+    <color name="protocol_vmess">#2DD4BF</color>
+    <color name="protocol_trojan">#FBBF24</color>
+    <color name="protocol_ss">#CBD5E1</color>
+    <color name="protocol_tuic">#22D3EE</color>
+    <color name="protocol_hysteria">#C084FC</color>
+    <color name="protocol_wireguard">#FB7185</color>
+    <color name="protocol_anytls">#818CF8</color>
+    <color name="protocol_naive">#34D399</color>
+    <color name="protocol_shadowtls">#94A3B8</color>
+    <color name="protocol_chain">#F472B6</color>
+    <color name="protocol_other">#9AA6B8</color>
 </resources>

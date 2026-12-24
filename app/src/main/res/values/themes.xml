@@ -2,6 +2,7 @@
     <!-- Base application theme. -->
     <style name="Theme.SagerNet" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="actionBarStyle">@style/Widget.MaterialComponents.ActionBar.Solid</item>
+        <item name="materialCardViewStyle">@style/Widget.MaterialComponents.CardView.NekoNext</item>
         <item name="actionModeCloseDrawable">@drawable/ic_navigation_close</item>
         <item name="colorButtonNormal">?colorAccent</item>
         <item name="android:navigationBarColor">?colorPrimaryDark</item>
@@ -50,6 +51,7 @@
 
     <style name="Theme.SagerNet.Dialog" parent="Theme.MaterialComponents.DayNight.Dialog.Alert">
         <item name="actionBarStyle">@style/Widget.MaterialComponents.ActionBar.Solid</item>
+        <item name="materialCardViewStyle">@style/Widget.MaterialComponents.CardView.NekoNext</item>
         <item name="actionModeCloseDrawable">@drawable/ic_navigation_close</item>
         <item name="colorButtonNormal">?colorAccent</item>
         <item name="android:navigationBarColor">?colorPrimaryDark</item>
@@ -480,6 +482,44 @@
         <item name="android:windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+    </style>
+
+    <!-- NekoBox Next: Material 3 rounded card geometry -->
+    <style name="Widget.MaterialComponents.CardView.NekoNext" parent="Widget.MaterialComponents.CardView">
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardBackgroundColor">?attr/colorSurface</item>
+        <item name="strokeColor">@color/md_outline</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!-- NekoBox Next: default Material You (emerald) theme -->
+    <style name="Theme.SagerNet.MD3" parent="Theme.SagerNet">
+        <item name="colorPrimary">@color/md_accent_primary</item>
+        <item name="colorPrimaryDark">@color/md_accent_primary_dark</item>
+        <item name="colorAccent">@color/md_accent</item>
+        <item name="colorSecondary">@color/md_accent</item>
+        <item name="colorMaterial100">@color/md_accent_container</item>
+        <item name="colorMaterial300">@color/md_accent_primary</item>
+        <item name="selectedColorPrimary">@color/md_accent</item>
+        <item name="fabColorBackground">@color/md_accent_primary</item>
+        <item name="colorSurface">@color/md_surface</item>
+        <item name="colorOnSurface">@color/md_on_surface</item>
+        <item name="android:colorBackground">@color/md_background</item>
+        <item name="android:windowBackground">@color/md_background</item>
+    </style>
+
+    <style name="Theme.SagerNet.Dialog.MD3" parent="Theme.SagerNet.Dialog">
+        <item name="colorPrimary">@color/md_accent_primary</item>
+        <item name="colorPrimaryDark">@color/md_accent_primary_dark</item>
+        <item name="colorAccent">@color/md_accent</item>
+        <item name="colorSecondary">@color/md_accent</item>
+        <item name="colorMaterial100">@color/md_accent_container</item>
+        <item name="colorMaterial300">@color/md_accent_primary</item>
+        <item name="selectedColorPrimary">@color/md_accent</item>
+        <item name="fabColorBackground">@color/md_accent_primary</item>
+        <item name="colorSurface">@color/md_surface</item>
+        <item name="colorOnSurface">@color/md_on_surface</item>
     </style>
 
 </resources>

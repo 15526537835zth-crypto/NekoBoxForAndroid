@@ -358,6 +358,9 @@
     <string name="update_when_connected_only">Update only when connected</string>
     <string name="update_when_connected_only_sum">Prevent IP address leakage</string>
     <string name="subscription_user_agent">UserAgent</string>
+    <string name="user_agent_custom">Custom…</string>
+    <string name="user_agent_custom_title">Custom UserAgent</string>
+    <string name="user_agent_hint">User-Agent</string>
     <string name="confirm">Confirm</string>
     <string name="missing_plugin">Missing Plugin</string>
     <string name="profile_requiring_plugin">Profile %s requires the %s plugin to be installed, but

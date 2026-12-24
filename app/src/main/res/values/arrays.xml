@@ -27,6 +27,15 @@
         <item>4</item>
     </string-array>
 
+    <string-array name="user_agent_presets">
+        <item>ClashMeta</item>
+        <item>sing-box</item>
+        <item>clash-verge</item>
+        <item>NekoBox/Android/1.3.4 (Prefer ClashMeta Format)</item>
+        <item>HiddifyNext</item>
+        <item>v2ray</item>
+    </string-array>
+
     <string-array name="bypass_private_route">
         <item>1.0.0.0/8</item>
         <item>2.0.0.0/7</item>

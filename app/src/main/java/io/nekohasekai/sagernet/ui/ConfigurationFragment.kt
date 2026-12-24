@@ -649,19 +649,26 @@ class ConfigurationFragment @JvmOverloads constructor(
 
                     1 -> {
                         profileStatusText = getString(R.string.available, profile.ping)
-                        profileStatusColor = context.getColour(R.color.material_green_500)
+                        profileStatusColor = context.getColour(
+                            when {
+                                profile.ping <= 0 -> R.color.md_status_good
+                                profile.ping < 150 -> R.color.md_status_good
+                                profile.ping < 400 -> R.color.md_status_warn
+                                else -> R.color.md_status_bad
+                            }
+                        )
                     }
 
                     2 -> {
                         profileStatusText = profile.error
-                        profileStatusColor = context.getColour(R.color.material_red_500)
+                        profileStatusColor = context.getColour(R.color.md_status_bad)
                     }
 
                     3 -> {
                         val err = profile.error ?: ""
                         val msg = Protocols.genFriendlyMsg(err)
                         profileStatusText = if (msg != err) msg else getString(R.string.unavailable)
-                        profileStatusColor = context.getColour(R.color.material_red_500)
+                        profileStatusColor = context.getColour(R.color.md_status_bad)
                     }
                 }
 
@@ -670,7 +677,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                     append("\n")
                     append(
                         profile.displayType(),
-                        ForegroundColorSpan(context.getProtocolColor(profile.type)),
+                        ForegroundColorSpan(context.getProtocolColor(profile.type, profile.displayType())),
                         SPAN_EXCLUSIVE_EXCLUSIVE
                     )
                     append(" ")
@@ -1529,7 +1536,7 @@ class ConfigurationFragment @JvmOverloads constructor(
 
                 profileName.text = proxyEntity.displayName()
                 profileType.text = proxyEntity.displayType()
-                profileType.setTextColor(requireContext().getProtocolColor(proxyEntity.type))
+                profileType.setTextColor(requireContext().getProtocolColor(proxyEntity.type, proxyEntity.displayType()))
 
                 var rx = proxyEntity.rx
                 var tx = proxyEntity.tx
@@ -1572,9 +1579,15 @@ class ConfigurationFragment @JvmOverloads constructor(
                     }
                 } else if (proxyEntity.status == 1) {
                     profileStatus.text = getString(R.string.available, proxyEntity.ping)
-                    profileStatus.setTextColor(requireContext().getColour(R.color.material_green_500))
+                    val pingColor = when {
+                        proxyEntity.ping <= 0 -> R.color.md_status_good
+                        proxyEntity.ping < 150 -> R.color.md_status_good
+                        proxyEntity.ping < 400 -> R.color.md_status_warn
+                        else -> R.color.md_status_bad
+                    }
+                    profileStatus.setTextColor(requireContext().getColour(pingColor))
                 } else {
-                    profileStatus.setTextColor(requireContext().getColour(R.color.material_red_500))
+                    profileStatus.setTextColor(requireContext().getColour(R.color.md_status_bad))
                     if (proxyEntity.status == 2) {
                         profileStatus.text = proxyEntity.error
                     }
