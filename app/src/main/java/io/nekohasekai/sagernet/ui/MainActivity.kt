@@ -8,10 +8,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.RemoteException
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MenuItem
 import androidx.activity.addCallback
 import androidx.annotation.IdRes
+import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceDataStore
@@ -57,6 +59,30 @@ class MainActivity : ThemedActivity(),
     lateinit var binding: LayoutMainBinding
     lateinit var navigation: NavigationView
 
+    companion object {
+        private val BOTTOM_NAV_IDS = setOf(
+            R.id.nav_dashboard,
+            R.id.nav_configuration,
+            R.id.nav_group,
+            R.id.nav_tools,
+            R.id.nav_settings,
+        )
+    }
+
+    private var currentNavId = 0
+    private var bottomNavSyncing = false
+
+    var connectedSince = 0L
+        private set
+    var lastTxRate = 0L
+        private set
+    var lastRxRate = 0L
+        private set
+    var lastTxTotal = 0L
+        private set
+    var lastRxTotal = 0L
+        private set
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -74,21 +100,37 @@ class MainActivity : ThemedActivity(),
         }
         navigation.setNavigationItemSelectedListener(this)
 
+        // NekoBox Next: bottom primary navigation (dashboard / nodes / groups / tools / settings)
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            if (bottomNavSyncing) return@setOnItemSelectedListener true
+            if (item.itemId == currentNavId) return@setOnItemSelectedListener true
+            bottomNavSyncing = true
+            try {
+                displayFragmentWithId(item.itemId)
+            } finally {
+                bottomNavSyncing = false
+            }
+            true
+        }
+        binding.bottomNav.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            syncBottomBarOffsets()
+        }
+
         if (savedInstanceState == null) {
-            displayFragmentWithId(R.id.nav_configuration)
+            displayFragmentWithId(R.id.nav_dashboard)
+        } else {
+            currentNavId = binding.bottomNav.selectedItemId
         }
         onBackPressedDispatcher.addCallback {
-            if (supportFragmentManager.findFragmentById(R.id.fragment_holder) is ConfigurationFragment) {
+            if (supportFragmentManager.findFragmentById(R.id.fragment_holder) is DashboardFragment) {
                 moveTaskToBack(true)
             } else {
-                displayFragmentWithId(R.id.nav_configuration)
+                displayFragmentWithId(R.id.nav_dashboard)
             }
         }
 
         binding.fab.setOnClickListener {
-            if (DataStore.serviceState.canStop) SagerNet.stopService() else connect.launch(
-                null
-            )
+            toggleConnection()
         }
         binding.stats.setOnClickListener { if (DataStore.serviceState.connected) binding.stats.testConnection() }
 
@@ -125,10 +167,40 @@ class MainActivity : ThemedActivity(),
         }
     }
 
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        currentNavId = binding.bottomNav.selectedItemId
+        if (supportFragmentManager.findFragmentById(R.id.fragment_holder) is DashboardFragment) {
+            binding.stats.allowShow = DataStore.showBottomBar
+            binding.fab.hide()
+        }
+    }
+
     fun refreshNavMenu(clashApi: Boolean) {
         if (::navigation.isInitialized) {
             navigation.menu.findItem(R.id.nav_traffic)?.isVisible = clashApi
         }
+    }
+
+    /** Keep the stats bar and fragment content above the bottom navigation bar. */
+    private fun syncBottomBarOffsets() {
+        val navHeight = binding.bottomNav.height
+        if (navHeight <= 0) return
+        val fragmentLp = binding.fragmentHolder.layoutParams as? CoordinatorLayout.LayoutParams
+        if (fragmentLp != null && fragmentLp.bottomMargin != navHeight) {
+            fragmentLp.bottomMargin = navHeight
+            binding.fragmentHolder.layoutParams = fragmentLp
+        }
+        val statsLp = binding.stats.layoutParams as? CoordinatorLayout.LayoutParams
+        if (statsLp != null && statsLp.bottomMargin != navHeight) {
+            statsLp.bottomMargin = navHeight
+            binding.stats.layoutParams = statsLp
+        }
+    }
+
+    /** Start / stop connection from the dashboard, reusing the real VPN permission flow. */
+    fun toggleConnection() {
+        if (DataStore.serviceState.canStop) SagerNet.stopService() else connect.launch(null)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -312,13 +384,27 @@ class MainActivity : ThemedActivity(),
 
     @SuppressLint("CommitTransaction")
     fun displayFragment(fragment: ToolbarFragment) {
-        if (fragment is ConfigurationFragment) {
-            binding.stats.allowShow = true
-            binding.fab.show()
-        } else if (!DataStore.showBottomBar) {
-            binding.stats.allowShow = false
-            binding.stats.performHide()
-            binding.fab.hide()
+        when (fragment) {
+            is ConfigurationFragment -> {
+                binding.stats.allowShow = true
+                binding.fab.show()
+            }
+
+            is DashboardFragment -> {
+                binding.stats.allowShow = DataStore.showBottomBar
+                binding.fab.hide()
+                if (binding.stats.allowShow && DataStore.serviceState == BaseService.State.Connected) {
+                    binding.stats.performShow()
+                }
+            }
+
+            else -> {
+                if (!DataStore.showBottomBar) {
+                    binding.stats.allowShow = false
+                    binding.stats.performHide()
+                    binding.fab.hide()
+                }
+            }
         }
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_holder, fragment)
@@ -328,6 +414,7 @@ class MainActivity : ThemedActivity(),
 
     fun displayFragmentWithId(@IdRes id: Int): Boolean {
         when (id) {
+            R.id.nav_dashboard -> displayFragment(DashboardFragment())
             R.id.nav_configuration -> {
                 displayFragment(ConfigurationFragment())
             }
@@ -347,8 +434,29 @@ class MainActivity : ThemedActivity(),
 
             else -> return false
         }
-        navigation.menu.findItem(id).isChecked = true
+        currentNavId = id
+        navigation.menu.findItem(id)?.isChecked = true
+        syncBottomNavSelection(id)
         return true
+    }
+
+    private fun syncBottomNavSelection(@IdRes id: Int) {
+        if (bottomNavSyncing) return
+        bottomNavSyncing = true
+        try {
+            if (BOTTOM_NAV_IDS.contains(id)) {
+                if (binding.bottomNav.selectedItemId != id) {
+                    binding.bottomNav.selectedItemId = id
+                }
+            } else {
+                // Secondary page from the drawer: no bottom tab is active.
+                for (i in 0 until binding.bottomNav.menu.size()) {
+                    binding.bottomNav.menu.getItem(i).isChecked = false
+                }
+            }
+        } finally {
+            bottomNavSyncing = false
+        }
     }
 
     private fun changeState(
@@ -357,10 +465,23 @@ class MainActivity : ThemedActivity(),
         animate: Boolean = false,
     ) {
         DataStore.serviceState = state
+        if (state == BaseService.State.Connected) {
+            if (connectedSince == 0L) connectedSince = SystemClock.elapsedRealtime()
+        } else {
+            connectedSince = 0L
+            if (state == BaseService.State.Stopped || state == BaseService.State.Idle) {
+                lastTxRate = 0L
+                lastRxRate = 0L
+                lastTxTotal = 0L
+                lastRxTotal = 0L
+            }
+        }
 
         binding.fab.changeState(state, DataStore.serviceState, animate)
         binding.stats.changeState(state)
         if (msg != null) snackbar(getString(R.string.vpn_error, msg)).show()
+        (supportFragmentManager.findFragmentById(R.id.fragment_holder) as? DashboardFragment)
+            ?.onServiceStateChanged(state)
     }
 
     override fun snackbarInternal(text: CharSequence): Snackbar {
@@ -398,7 +519,15 @@ class MainActivity : ThemedActivity(),
     // may NOT called when app is in background
     // ONLY do UI update here, write DB in bg process
     override fun cbSpeedUpdate(stats: SpeedDisplayData) {
+        lastTxRate = stats.txRateProxy
+        lastRxRate = stats.rxRateProxy
+        lastTxTotal = stats.txTotal
+        lastRxTotal = stats.rxTotal
         binding.stats.updateSpeed(stats.txRateProxy, stats.rxRateProxy)
+        val dashboard =
+            supportFragmentManager.findFragmentById(R.id.fragment_holder) as? DashboardFragment
+        dashboard?.onSpeedUpdate(stats.txRateProxy, stats.rxRateProxy)
+        dashboard?.onTrafficUpdate(stats.txTotal, stats.rxTotal)
     }
 
     override fun cbTrafficUpdate(data: TrafficData) {

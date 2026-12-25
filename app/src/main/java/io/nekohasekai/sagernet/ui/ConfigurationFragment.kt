@@ -375,6 +375,10 @@ class ConfigurationFragment @JvmOverloads constructor(
                 startFilesForResult(importFile, "*/*")
             }
 
+            R.id.action_chain_wizard -> {
+                ChainWizardDialog().show(parentFragmentManager, ChainWizardDialog.TAG)
+            }
+
             R.id.action_new_socks -> {
                 startActivity(Intent(requireActivity(), SocksSettingsActivity::class.java))
             }
